@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.github.mazy06</groupId>
+  <artifactId>hibernate-n-plus-one-detector</artifactId>
+  <version>1.0.0</version>
+  <name>Hibernate N+1 Detector</name>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <hibernate.group>org.hibernate.orm</hibernate.group>
+    <hibernate.artifact>hibernate-core</hibernate.artifact>
+    <hibernate.version>6.6.15.Final</hibernate.version>
+  </properties>
+  <!-- Every dependency is provided: the library uses the versions of the project under test. -->
+  <dependencies>
+    <dependency><groupId>${hibernate.group}</groupId><artifactId>${hibernate.artifact}</artifactId><version>${hibernate.version}</version><scope>provided</scope></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-api</artifactId><version>5.11.4</version><scope>provided</scope></dependency>
+    <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-launcher</artifactId><version>1.11.4</version><scope>provided</scope></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter-engine</artifactId><version>5.11.4</version><scope>test</scope></dependency>
+    <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-testkit</artifactId><version>1.11.4</version><scope>test</scope></dependency>
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+      <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin>
+      <plugin><artifactId>maven-source-plugin</artifactId><version>3.3.1</version><executions><execution><goals><goal>jar-no-fork</goal></goals></execution></executions></plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <profile><id>hibernate5</id><properties><hibernate.group>org.hibernate</hibernate.group><hibernate.artifact>hibernate-core-jakarta</hibernate.artifact><hibernate.version>5.6.15.Final</hibernate.version></properties></profile>
+    <profile><id>hibernate6</id></profile>
+    <profile><id>hibernate7</id><properties><hibernate.version>7.1.0.Final</hibernate.version></properties></profile>
+  </profiles>
+</project>
