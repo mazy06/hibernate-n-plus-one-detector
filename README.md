@@ -42,23 +42,21 @@ N+1 détecté : 1 requête répétée sur 5 exécutées
 ## Fonctionnalités
 
 - **Rien à configurer** : la librairie se branche seule sur Hibernate, avec ou sans Spring Boot.
+- **`JdbcTemplate` aussi** : avec Spring Boot, les requêtes de `JdbcTemplate`, `NamedParameterJdbcTemplate` et `JdbcClient` sont surveillées sans rien ajouter.
 - **La cause est nommée** : collection chargée à la demande, association chargée à la demande, association `EAGER`, ou même appel répété par ton code.
 - **Seul le test compte** : les requêtes de `@BeforeEach` et `@AfterEach` sont ignorées.
 - **Aucune dépendance ajoutée** : elle utilise les versions de Hibernate et JUnit de ton projet.
 
 ## Installation
 
-La librairie n'est pas sur Maven Central. Installe-la dans ton dépôt Maven local :
-
-```bash
-git clone https://github.com/mazy06/hibernate-n-plus-one-detector.git
-cd hibernate-n-plus-one-detector
-mvn install
-```
-
-Puis ajoute-la à ton projet :
+La librairie est distribuée par [JitPack](https://jitpack.io/#mazy06/hibernate-n-plus-one-detector), qui la construit à partir de ce dépôt. Avec Maven :
 
 ```xml
+<repository>
+  <id>jitpack</id>
+  <url>https://jitpack.io</url>
+</repository>
+
 <dependency>
   <groupId>com.github.mazy06</groupId>
   <artifactId>hibernate-n-plus-one-detector</artifactId>
@@ -67,9 +65,10 @@ Puis ajoute-la à ton projet :
 </dependency>
 ```
 
-Avec Gradle, ajoute `mavenLocal()` aux dépôts, puis :
+Avec Gradle :
 
 ```groovy
+repositories { maven { url 'https://jitpack.io' } }
 testImplementation 'com.github.mazy06:hibernate-n-plus-one-detector:1.0.0'
 ```
 
@@ -114,7 +113,8 @@ Commence avec `report`, qui affiche les problèmes sans faire échouer les tests
 ## Limites
 
 - Si ton projet a déjà son propre `StatementInspector`, il remplace celui de la librairie. Appelle alors `NPlusOne.record(sql)` depuis le tien.
-- Les requêtes lancées sans Hibernate (`JdbcTemplate`, jOOQ) ne sont pas vues.
+- Dans un test partiel (`@JdbcTest`, `@DataJpaTest`), ajoute `@Import(NPlusOneJdbc.class)` pour surveiller `JdbcTemplate`. Sans Spring Boot, appelle `NPlusOneJdbc.watch(jdbcTemplate)`.
+- Les requêtes de jOOQ et du JDBC écrit à la main ne sont pas vues.
 - Avec `allThreads`, ne lance pas les tests en parallèle : leurs requêtes se mélangeraient.
 - Testé avec Hibernate 5.6, 6.6 et 7.1, JUnit 5.11 et Spring Boot 3.4.
 
