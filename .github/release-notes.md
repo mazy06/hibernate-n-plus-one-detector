@@ -1,0 +1,1 @@
+Première version. Le plus simple est d'ajouter la librairie avec [JitPack](https://jitpack.io/#mazy06/hibernate-n-plus-one-detector) : le README donne les lignes pour Maven et Gradle. Les fichiers JAR sont aussi ici.

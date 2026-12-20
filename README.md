@@ -9,9 +9,11 @@
 [Installation](#installation) · [Utilisation](#utilisation) · [Réglages](#réglages) · [Limites](#limites)
 
 [![build](https://github.com/mazy06/hibernate-n-plus-one-detector/actions/workflows/build.yml/badge.svg)](https://github.com/mazy06/hibernate-n-plus-one-detector/actions/workflows/build.yml)
+[![version](https://img.shields.io/github/v/release/mazy06/hibernate-n-plus-one-detector?label=version)](https://github.com/mazy06/hibernate-n-plus-one-detector/releases/latest)
 ![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)
 ![Hibernate 5 · 6 · 7](https://img.shields.io/badge/Hibernate-5%20%C2%B7%206%20%C2%B7%207-59666C)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
 </div>
 
@@ -125,3 +127,7 @@ mvn test
 mvn test -Phibernate5
 mvn test -Phibernate7
 ```
+
+## Licence
+
+[MIT](LICENSE)
