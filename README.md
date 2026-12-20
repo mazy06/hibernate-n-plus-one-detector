@@ -15,7 +15,7 @@
 ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-[Application de bureau](https://github.com/mazy06/hibernate-n-plus-one-detector/releases/tag/desktop-1.0.0) · [Code signing policy](CODE_SIGNING.md)
+[Application de bureau](https://github.com/mazy06/hibernate-n-plus-one-detector/releases/tag/desktop-1.1.0) · [Code signing policy](CODE_SIGNING.md)
 
 </div>
 

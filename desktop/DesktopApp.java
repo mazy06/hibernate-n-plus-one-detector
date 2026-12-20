@@ -1,7 +1,6 @@
 package nplusone;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.nio.file.*;
 import java.util.regex.*;
@@ -35,33 +34,54 @@ public final class DesktopApp {
         }
     }
 
-    private static void show() {
-        JFrame window=new JFrame(TITLE);
-        JPanel panel=new JPanel(new BorderLayout(0,14));
-        panel.setBorder(new EmptyBorder(20,24,20,24));
-        JPanel header=new JPanel(new GridLayout(0,1,0,4));
-        JLabel title=new JLabel(TITLE);
-        title.setFont(title.getFont().deriveFont(Font.BOLD,23f));
-        header.add(title);
-        header.add(new JLabel("Collez des requêtes SELECT ou ouvrez un journal Hibernate. Une requête par ligne."));
-        header.add(new JLabel("Lecture locale uniquement. Aucune requête ne sera exécutée."));
-        panel.add(header,BorderLayout.NORTH);
-        JTextArea input=new JTextArea(SAMPLE,9,65), output=new JTextArea(9,65);
-        for (var field : new JTextArea[]{input,output}) {
-            field.setFont(new Font(Font.MONOSPACED,Font.PLAIN,13));
-            field.setBorder(new EmptyBorder(12,12,12,12));
-        }
-        output.setEditable(false);output.setLineWrap(true);output.setWrapStyleWord(true);
-        JSplitPane split=new JSplitPane(JSplitPane.VERTICAL_SPLIT,new JScrollPane(input),new JScrollPane(output));
-        split.setResizeWeight(.5);panel.add(split,BorderLayout.CENTER);
-        JPanel footer=new JPanel(new BorderLayout(0,8));
-        JPanel buttons=new JPanel(new FlowLayout(FlowLayout.LEFT,6,0));
-        JSpinner threshold=new JSpinner(new SpinnerNumberModel(3,2,100000,1));
-        JButton load=new JButton("Ouvrir un journal…"),example=new JButton("Exemple"),run=new JButton("Analyser");
-        buttons.add(load);buttons.add(example);buttons.add(new JLabel("   Seuil de répétition"));buttons.add(threshold);buttons.add(run);
-        footer.add(buttons,BorderLayout.NORTH);
-        footer.add(new JLabel("<html>Les requêtes sont comparées à l’identique. Un doublon ne prouve pas une anomalie N+1.<br>Pour retrouver la ligne Java en cause, utilisez la bibliothèque du projet dans vos tests JUnit.</html>"),BorderLayout.SOUTH);
-        panel.add(footer,BorderLayout.SOUTH);
+    private final org.fife.ui.rsyntaxtextarea.RSyntaxTextArea input = createEditor();
+
+    private static org.fife.ui.rsyntaxtextarea.RSyntaxTextArea createEditor() {
+        if (!GraphicsEnvironment.isHeadless()) return new org.fife.ui.rsyntaxtextarea.RSyntaxTextArea();
+        // RSyntaxTextArea queries window graphics for font metrics when printing offscreen.
+        return new org.fife.ui.rsyntaxtextarea.RSyntaxTextArea() {
+            @Override public Graphics getGraphics() {
+                return new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_RGB).createGraphics();
+            }
+        };
+    }
+    private final org.fife.ui.rtextarea.RTextScrollPane journal = new org.fife.ui.rtextarea.RTextScrollPane(input, true);
+    private final JTextArea output = new JTextArea();
+    private final JButton run = new JButton("Analyser");
+    private JFrame window;
+
+    private void restyle() {
+        Look.editor(input, journal);
+        Look.console(output);
+    }
+
+    private JPanel content() {
+        Look.primary(run, true);
+        JButton load = new JButton("Ouvrir un journal…", Look.Glyph.FOLDER);
+        JButton example = new JButton("Exemple");
+        JPanel header = Look.header(TITLE, null, this::restyle, load, example);
+        input.setSyntaxEditingStyle(org.fife.ui.rsyntaxtextarea.SyntaxConstants.SYNTAX_STYLE_SQL);
+        input.setHighlightCurrentLine(false);
+        input.setText(SAMPLE);
+        input.setCaretPosition(0);
+        input.getAccessibleContext().setAccessibleName("Journal Hibernate");
+        output.getAccessibleContext().setAccessibleName("Résultats de l’analyse");
+        journal.setBorder(BorderFactory.createEmptyBorder());
+        restyle();
+
+        JSpinner threshold = new JSpinner(new SpinnerNumberModel(3, 2, 100000, 1));
+        threshold.setPreferredSize(new Dimension(96, 34));
+        JLabel caption = new JLabel("Seuil de répétition");
+        caption.setLabelFor(threshold);
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                Look.pane(Look.label("Journal Hibernate", "muted", Font.BOLD, 12), journal),
+                Look.pane(Look.label("Résultats de l’analyse", "muted", Font.BOLD, 12), Look.scroll(output), Look.copy(output)));
+        split.setContinuousLayout(true);
+        split.setBorder(null);
+        split.setResizeWeight(.5);
+        split.setDividerLocation(230);
+        split.getTopComponent().setMinimumSize(new Dimension(220, 100));
+        split.getBottomComponent().setMinimumSize(new Dimension(220, 100));
         load.addActionListener(e->{
             JFileChooser file=new JFileChooser();
             if(file.showOpenDialog(window)!=JFileChooser.APPROVE_OPTION)return;
@@ -87,18 +107,37 @@ public final class DesktopApp {
                 }
             }.execute();
         });
-        window.setContentPane(panel);window.getRootPane().setDefaultButton(run);
-        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        window.pack();window.setMinimumSize(new Dimension(690,490));window.setLocationRelativeTo(null);
-        window.setVisible(true);run.doClick();
+        return Look.layout(header, "Une requête SELECT par ligne. Le journal est lu sans exécuter le SQL.",
+                Look.row(caption, threshold, run), split,
+                Look.label("Un doublon ne prouve pas un problème N+1. Utilisez la bibliothèque JUnit pour retrouver la ligne Java.", "muted", Font.PLAIN, 12));
     }
+
+    private void show() {
+        window = new JFrame(TITLE);
+        Look.show(window, content(), run);
+        run.doClick();
+    }
+
     public static void main(String[] args) throws Exception {
         if(args.length==1 && "--self-test".equals(args[0])){
             if(!analyze(SAMPLE,3).contains("3 exécutions") || analyze(SAMPLE,4).contains("3 exécutions")
                 || !analyze("update x set y=1",3).startsWith("Aucune"))throw new AssertionError();
             System.out.println("Détection des répétitions vérifiée."); return;
         }
-        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        SwingUtilities.invokeLater(DesktopApp::show);
+        if (args.length == 1 && "--check-ui".equals(args[0])) {
+            Look.check(root -> {
+                DesktopApp app = new DesktopApp();
+                JPanel panel = app.content();
+                app.output.setText(analyze(SAMPLE, 3));
+                root.setDefaultButton(app.run);
+                return panel;
+            });
+            return;
+        }
+        System.setProperty("apple.awt.application.name", TITLE);
+        SwingUtilities.invokeLater(() -> {
+            Look.install();
+            new DesktopApp().show();
+        });
     }
 }
